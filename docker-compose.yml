@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  database:
+    image: mongo:7
+    container_name: database
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: backend
+    environment:
+      MONGO_URI: mongodb://database:27017/saasdb
+      JWT_SECRET: supersecretkey
+    depends_on:
+      - database
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo_data:
